@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>圣诞嘉年华 · 年级幸运抽奖</title>
+  <title>聖誕嘉年華 · 年級幸運抽獎</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,7 +40,7 @@
     };
   </script>
   <style>
-    /* 自定义滚动条与圣诞光影氛围 */
+    /* 自定義滾動條與聖誕光影氛圍 */
     body {
       background:
         radial-gradient(circle at 15% 12%, rgba(185, 28, 28, 0.34), transparent 42%),
@@ -52,7 +52,7 @@
       overflow-x: hidden;
     }
 
-    /* 雪花画布铺满背景但不拦截点击 */
+    /* 雪花畫布鋪滿背景但不攔截點擊 */
     #snow-canvas {
       position: fixed;
       inset: 0;
@@ -62,7 +62,7 @@
       z-index: 1;
     }
 
-    /* 金色边框质感 */
+    /* 金色邊框質感 */
     .gold-card {
       background: linear-gradient(145deg, rgba(43, 12, 18, 0.88), rgba(11, 36, 27, 0.92));
       border: 1px solid rgba(245, 200, 92, 0.38);
@@ -122,7 +122,7 @@
       transform: none;
     }
 
-    /* 自定义细滚动条 */
+    /* 自定義細滾動條 */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -141,12 +141,12 @@
   </style>
 </head>
 <body class="antialiased selection:bg-gold-500/30 selection:text-gold-300">
-  <!-- 背景飘雪画布 -->
+  <!-- 背景飄雪畫布 -->
   <canvas id="snow-canvas"></canvas>
 
   <!-- 主容器 -->
   <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
-    <!-- 顶部标题与控制栏 -->
+    <!-- 頂部標題與控制欄 -->
     <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-gold-400/20">
       <div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-crimson-900/75 border border-gold-400/35 text-gold-300 text-xs font-medium tracking-wider mb-2">
@@ -155,23 +155,23 @@
           <span>✨</span>
         </div>
         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-amber-200 to-gold-400">
-          圣诞年级幸运抽奖
+          聖誕年級幸運抽獎
         </h1>
         <p class="text-xs sm:text-sm text-amber-100/70 mt-1">
-          选择年级后每次抽取两位同学（跨 A–D 四班随机，同轮及默认跨轮不重复）
+          選擇年級後每次抽取兩位同學（跨 A–D 四班隨機，同輪及默認跨輪不重覆）
         </p>
       </div>
 
-      <!-- 右侧快捷工具：音效开关、名单池说明 -->
+      <!-- 右側快捷工具：音效開關、名單池說明 -->
       <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
         <button
           id="sound-toggle-btn"
           type="button"
           class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-pine-900/80 hover:bg-pine-850 border border-gold-400/30 text-sm font-medium text-amber-100 transition cursor-pointer"
-          aria-label="切换音效"
+          aria-label="切換音效"
         >
           <span id="sound-icon">🔊</span>
-          <span id="sound-label">音效已开</span>
+          <span id="sound-label">音效已開</span>
         </button>
 
         <button
@@ -180,32 +180,32 @@
           class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-crimson-900/80 hover:bg-crimson-850 border border-gold-400/30 text-sm font-medium text-gold-300 transition cursor-pointer"
         >
           <span>📋</span>
-          <span>班级号池说明</span>
+          <span>班級號池說明</span>
         </button>
       </div>
     </header>
 
-    <!-- 年级选择标签栏（中一至中六） -->
-    <section aria-label="选择年级" class="mt-6">
+    <!-- 年級選擇標簽欄（中一至中六） -->
+    <section aria-label="選擇年級" class="mt-6">
       <div class="flex items-center justify-between gap-2 mb-3">
         <span class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-gold-300/90">
-          第一步 · 选择抽签年级
+          第一步 · 選擇抽簽年級
         </span>
         <span id="grade-pool-summary" class="text-xs sm:text-sm text-amber-100/75">
-          <!-- 动态更新当前年级人数与可抽余量 -->
+          <!-- 動態更新當前年級人數與可抽餘量 -->
         </span>
       </div>
 
       <div id="grade-tabs" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
-        <!-- 由 JavaScript 渲染中一至中六按钮 -->
+        <!-- 由 JavaScript 渲染中一至中六按鈕 -->
       </div>
     </section>
 
-    <!-- 主内容区：左侧抽奖舞台 + 右侧中奖记录 -->
+    <!-- 主內容區：左側抽獎舞台 + 右側中獎記錄 -->
     <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- 左侧抽奖主舞台（占 8 列） -->
+      <!-- 左側抽獎主舞台（占 8 列） -->
       <main class="lg:col-span-8 gold-card rounded-3xl p-5 sm:p-7 lg:p-8">
-        <!-- 舞台头部状态 -->
+        <!-- 舞台頭部狀態 -->
         <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-gold-400/15">
           <div class="flex items-center gap-3">
             <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-crimson-850/90 border border-gold-400/40 text-lg">
@@ -213,15 +213,15 @@
             </span>
             <div>
               <h2 id="active-grade-title" class="text-lg sm:text-xl font-bold text-gold-300">
-                中一抽奖舞台
+                中一抽獎舞台
               </h2>
               <p id="active-grade-sub" class="text-xs text-amber-100/65">
-                每次抽出 2 位幸运同学 · 仅显示班级与学号
+                每次抽出 2 位幸運同學 · 僅顯示班級與學號
               </p>
             </div>
           </div>
 
-          <!-- 防重复开关 -->
+          <!-- 防重覆開關 -->
           <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-black/25 border border-gold-400/20 cursor-pointer select-none text-xs sm:text-sm text-amber-100/90">
             <input
               id="prevent-repeat-checkbox"
@@ -229,23 +229,23 @@
               checked
               class="w-4 h-4 rounded accent-amber-400 cursor-pointer"
             />
-            <span>本年级跨轮不重复中奖</span>
+            <span>本年級跨輪不重覆中獎</span>
           </label>
         </div>
 
-        <!-- 两位中奖者展示卡槽 -->
+        <!-- 兩位中獎者展示卡槽 -->
         <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
           <!-- 第 1 位 -->
           <div id="slot-card-0" class="winner-slot rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[175px] sm:min-h-[210px] relative overflow-hidden">
             <span class="text-xs tracking-widest uppercase text-gold-400/75 font-semibold mb-3">
-              幸运名额 01
+              幸運名額 01
             </span>
             <div id="slot-display-0" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wider text-gold-300 text-center select-all">
               -- · --
             </div>
             <div class="mt-3 flex items-center gap-1.5 text-[11px] text-amber-100/45">
               <span>✦</span>
-              <span>圣诞礼遇</span>
+              <span>聖誕禮遇</span>
               <span>✦</span>
             </div>
           </div>
@@ -253,32 +253,32 @@
           <!-- 第 2 位 -->
           <div id="slot-card-1" class="winner-slot rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[175px] sm:min-h-[210px] relative overflow-hidden">
             <span class="text-xs tracking-widest uppercase text-gold-400/75 font-semibold mb-3">
-              幸运名额 02
+              幸運名額 02
             </span>
             <div id="slot-display-1" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wider text-gold-300 text-center select-all">
               -- · --
             </div>
             <div class="mt-3 flex items-center gap-1.5 text-[11px] text-amber-100/45">
               <span>✦</span>
-              <span>圣诞礼遇</span>
+              <span>聖誕禮遇</span>
               <span>✦</span>
             </div>
           </div>
         </div>
 
-        <!-- 提示信息条（替代 alert，友好展示状态或余量不足提示） -->
+        <!-- 提示信息條（替代 alert，友好展示狀態或餘量不足提示） -->
         <div id="status-banner" class="mt-5 min-h-[42px] rounded-xl px-4 py-2.5 bg-black/30 border border-gold-400/15 flex items-center justify-center text-center text-xs sm:text-sm text-amber-100/85">
-          准备就绪，点击下方按钮开始抽取两位同学。
+          準備就緒，點擊下方按鈕開始抽取兩位同學。
         </div>
 
-        <!-- 主操作按钮区 -->
+        <!-- 主操作按鈕區 -->
         <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
           <button
             id="draw-btn"
             type="button"
             class="draw-btn flex-1 sm:flex-initial sm:min-w-[240px] px-7 py-4 rounded-2xl text-base sm:text-lg font-extrabold tracking-wide cursor-pointer"
           >
-            🎅 抽取两位同学
+            🎅 抽取兩位同學
           </button>
 
           <button
@@ -287,7 +287,7 @@
             class="px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed border border-gold-400/25 text-sm font-medium text-amber-100 transition cursor-pointer"
             disabled
           >
-            ↩ 撤回上一轮
+            ↩ 撤回上一輪
           </button>
 
           <button
@@ -295,21 +295,21 @@
             type="button"
             class="px-4 py-3.5 rounded-2xl bg-crimson-950/70 hover:bg-crimson-900/80 border border-red-400/25 text-sm font-medium text-red-200 transition cursor-pointer"
           >
-            重置本年级记录
+            重置本年級記錄
           </button>
         </div>
       </main>
 
-      <!-- 右侧已抽中名单历史（占 4 列） -->
+      <!-- 右側已抽中名單歷史（占 4 列） -->
       <aside class="lg:col-span-4 gold-card rounded-3xl p-5 sm:p-6">
         <div class="flex items-center justify-between gap-2 pb-4 border-b border-gold-400/15">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-gold-300 flex items-center gap-2">
               <span>🏆</span>
-              <span id="history-title">中一已抽中名单</span>
+              <span id="history-title">中一已抽中名單</span>
             </h2>
             <p id="history-count" class="text-xs text-amber-100/65 mt-0.5">
-              共 0 组（0 人次）
+              共 0 組（0 人次）
             </p>
           </div>
 
@@ -317,32 +317,32 @@
             id="clear-all-btn"
             type="button"
             class="text-xs px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-red-950/60 text-amber-100/70 hover:text-red-200 border border-white/10 transition cursor-pointer"
-            title="清空所有年级中奖记录"
+            title="清空所有年級中獎記錄"
           >
             清空全部
           </button>
         </div>
 
         <div id="history-list" class="mt-4 space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1">
-          <!-- 动态渲染历史记录 -->
+          <!-- 動態渲染歷史記錄 -->
         </div>
       </aside>
     </div>
   </div>
 
-  <!-- 班级号池与空号规则说明弹窗 -->
+  <!-- 班級號池與空號規則說明彈窗 -->
   <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="gold-card rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-gold-400/20">
         <h3 class="text-lg font-bold text-gold-300 flex items-center gap-2">
           <span>📋</span>
-          <span>班级人数与学号池配置说明</span>
+          <span>班級人數與學號池配置說明</span>
         </h3>
         <button
           id="close-info-btn"
           type="button"
           class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-amber-100 transition cursor-pointer"
-          aria-label="关闭弹窗"
+          aria-label="關閉彈窗"
         >
           ✕
         </button>
@@ -350,14 +350,14 @@
 
       <div class="p-6 overflow-y-auto custom-scroll space-y-4 text-sm text-amber-100/85">
         <div class="rounded-2xl bg-black/30 border border-gold-400/15 p-4 space-y-1.5">
-          <div class="font-semibold text-gold-300">学号生成规则</div>
+          <div class="font-semibold text-gold-300">學號生成規則</div>
           <p class="text-xs sm:text-sm text-amber-100/75 leading-relaxed">
-            各班按“先女后男”连续编号从 1 开始；若某班存在空号（例如 <strong>5A 班 8 号为空</strong>，39 名同学对应 1–7 号及 9–40 号），系统会自动跳过空号生成有效学号池。后续若其他班级新增空号，只需在代码顶部 <code class="text-gold-300">EMPTY_NUMBERS</code> 中补充即可。
+            各班按“先女後男”連續編號從 1 開始；若某班存在空號（例如 <strong>5A 班 8 號為空</strong>，39 名同學對應 1–7 號及 9–40 號），系統會自動跳過空號生成有效學號池。後續若其他班級新增空號，只需在代碼頂部 <code class="text-gold-300">EMPTY_NUMBERS</code> 中補充即可。
           </p>
         </div>
 
         <div id="modal-grade-details" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- 由 JS 填充各年级明细 -->
+          <!-- 由 JS 填充各年級明細 -->
         </div>
       </div>
     </div>
@@ -366,18 +366,18 @@
   <script>
     /**
      * =========================================================================
-     * 1. 班级架构与空号配置区（后续其他班级有空号时，只需在此补充即可）
+     * 1. 班級架構與空號配置區（後續其他班級有空號時，只需在此補充即可）
      * =========================================================================
-     * 结构说明：
-     * - grades: 按年级（key 为 'F1'..'F6'）配置名称与四个班级（A, B, C, D）。
-     * - female / male: 该班女生人数与男生人数（班内按先女后男连续排号）。
-     * - EMPTY_NUMBERS: 以 "班别" 为键的空号数组，例如 { '5A': [8] }。
-     *   当某班存在空号时，系统会从 1 开始连续分配有效学号并自动跳过空号，
-     *   因此 5A（女 19 + 男 20 = 39 人，8 号空缺）将生成 1..7 与 9..40 共 39 个学号。
+     * 結構說明：
+     * - grades: 按年級（key 為 'F1'..'F6'）配置名稱與四個班級（A, B, C, D）。
+     * - female / male: 該班女生人數與男生人數（班內按先女後男連續排號）。
+     * - EMPTY_NUMBERS: 以 "班別" 為鍵的空號數組，例如 { '5A': [8] }。
+     *   當某班存在空號時，系統會從 1 開始連續分配有效學號並自動跳過空號，
+     *   因此 5A（女 19 + 男 20 = 39 人，8 號空缺）將生成 1..7 與 9..40 共 39 個學號。
      */
     const EMPTY_NUMBERS = {
       '5A': [8]
-      // 示例：若未来 2B 班有 12 号空缺，可改为 '2B': [12]
+      // 示例：若未來 2B 班有 12 號空缺，可改為 '2B': [12]
     };
 
     const SCHOOL_ROSTER = {
@@ -446,8 +446,8 @@
     const GRADE_ORDER = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'];
 
     /**
-     * 根据班级人数与空号配置构建该班有效学号列表。
-     * 学号在班内按“先女后男”连续分配，跳过 EMPTY_NUMBERS 中的空号。
+     * 根據班級人數與空號配置構建該班有效學號列表。
+     * 學號在班內按“先女後男”連續分配，跳過 EMPTY_NUMBERS 中的空號。
      */
     function buildClassStudents(classInfo) {
       const totalStudents = classInfo.female + classInfo.male;
@@ -477,7 +477,7 @@
       };
     }
 
-    // 预构建各年级完整学号池
+    // 預構建各年級完整學號池
     const GRADE_POOLS = {};
     GRADE_ORDER.forEach((gradeId) => {
       const gradeCfg = SCHOOL_ROSTER[gradeId];
@@ -493,14 +493,14 @@
     });
 
     // =========================================================================
-    // 2. 应用状态管理
+    // 2. 應用狀態管理
     // =========================================================================
     const state = {
       selectedGrade: 'F1',
       preventRepeatAcrossRounds: true,
       soundEnabled: true,
       isDrawing: false,
-      // 每个年级保存抽奖轮次数组：[{ round: 1, pair: [studentA, studentB], timestamp }]
+      // 每個年級保存抽獎輪次數組：[{ round: 1, pair: [studentA, studentB], timestamp }]
       historyByGrade: {
         F1: [],
         F2: [],
@@ -513,7 +513,7 @@
     };
 
     // =========================================================================
-    // 3. Web Audio API 圣诞音效合成器（无需外部音频文件）
+    // 3. Web Audio API 聖誕音效合成器（無需外部音頻文件）
     // =========================================================================
     const SoundFX = (() => {
       let ctx = null;
@@ -534,7 +534,7 @@
         }
       }
 
-      // 滚动跳动轻微滴答声
+      // 滾動跳動輕微滴答聲
       function playTick() {
         const audioCtx = ensureContext();
         if (!audioCtx) return;
@@ -554,11 +554,11 @@
           osc.start(now);
           osc.stop(now + 0.05);
         } catch (err) {
-          // 忽略音频受限错误
+          // 忽略音頻受限錯誤
         }
       }
 
-      // 单个号码锁定提示音
+      // 單個號碼鎖定提示音
       function playLock() {
         const audioCtx = ensureContext();
         if (!audioCtx) return;
@@ -578,11 +578,11 @@
           osc.start(now);
           osc.stop(now + 0.19);
         } catch (err) {
-          // 忽略音频错误
+          // 忽略音頻錯誤
         }
       }
 
-      // 两位抽取完成时的温暖圣诞铃声和弦
+      // 兩位抽取完成時的溫暖聖誕鈴聲和弦
       function playWinFanfare() {
         const audioCtx = ensureContext();
         if (!audioCtx) return;
@@ -605,7 +605,7 @@
             osc.stop(now + 0.58);
           });
         } catch (err) {
-          // 忽略音频错误
+          // 忽略音頻錯誤
         }
       }
 
@@ -613,7 +613,7 @@
     })();
 
     // =========================================================================
-    // 4. DOM 元素引用与渲染逻辑
+    // 4. DOM 元素引用與渲染邏輯
     // =========================================================================
     const els = {
       gradeTabs: document.getElementById('grade-tabs'),
@@ -711,7 +711,7 @@
             state.currentDisplayPair = [null, null];
           }
           renderAll();
-          setBannerMessage(`已切换至${pool.label}，当前可抽池共 ${getAvailablePool(gradeId).length} 名同学。`);
+          setBannerMessage(`已切換至${pool.label}，當前可抽池共 ${getAvailablePool(gradeId).length} 名同學。`);
         });
 
         els.gradeTabs.appendChild(btn);
@@ -723,9 +723,9 @@
       const available = getAvailablePool(state.selectedGrade);
       const gradeRounds = state.historyByGrade[state.selectedGrade] || [];
 
-      els.activeGradeTitle.textContent = `${pool.label}圣诞抽奖舞台`;
-      els.activeGradeSub.textContent = `涵盖 ${pool.classes.map((c) => c.code).join('、')} 四班 · 每次抽取 2 位同学（仅显示班级与学号）`;
-      els.gradePoolSummary.textContent = `${pool.label}总人数 ${pool.totalCount} 人 · 当前可抽 ${available.length} 人`;
+      els.activeGradeTitle.textContent = `${pool.label}聖誕抽獎舞台`;
+      els.activeGradeSub.textContent = `涵蓋 ${pool.classes.map((c) => c.code).join('、')} 四班 · 每次抽取 2 位同學（僅顯示班級與學號）`;
+      els.gradePoolSummary.textContent = `${pool.label}總人數 ${pool.totalCount} 人 · 當前可抽 ${available.length} 人`;
 
       els.drawBtn.disabled = state.isDrawing || available.length < 2;
       els.undoBtn.disabled = state.isDrawing || gradeRounds.length === 0;
@@ -733,7 +733,7 @@
       els.clearAllBtn.disabled = state.isDrawing;
 
       if (!state.isDrawing && available.length < 2) {
-        setBannerMessage(`${pool.label}可抽人数不足 2 人，请点击“重置本年级记录”或取消“本年级跨轮不重复中奖”。`, 'warn');
+        setBannerMessage(`${pool.label}可抽人數不足 2 人，請點擊“重置本年級記錄”或取消“本年級跨輪不重覆中獎”。`, 'warn');
       }
     }
 
@@ -753,13 +753,13 @@
       const pool = GRADE_POOLS[state.selectedGrade];
       const gradeRounds = state.historyByGrade[state.selectedGrade] || [];
 
-      els.historyTitle.textContent = `${pool.label}已抽中名单`;
-      els.historyCount.textContent = `共 ${gradeRounds.length} 组（${gradeRounds.length * 2} 人次）`;
+      els.historyTitle.textContent = `${pool.label}已抽中名單`;
+      els.historyCount.textContent = `共 ${gradeRounds.length} 組（${gradeRounds.length * 2} 人次）`;
 
       if (gradeRounds.length === 0) {
         els.historyList.innerHTML = `
           <div class="rounded-2xl border border-dashed border-gold-400/20 bg-black/20 p-8 text-center text-xs sm:text-sm text-amber-100/50">
-            ${pool.label}尚未进行抽奖<br/>点击“抽取两位同学”开始吧 🎄
+            ${pool.label}尚未進行抽獎<br/>點擊“抽取兩位同學”開始吧 🎄
           </div>
         `;
         return;
@@ -774,7 +774,7 @@
             <div class="rounded-2xl bg-black/30 hover:bg-black/45 border border-gold-400/20 px-4 py-3 flex items-center justify-between gap-3 transition">
               <div class="flex items-center gap-2.5">
                 <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-crimson-850/90 border border-gold-400/30 text-[11px] font-bold text-gold-300">
-                  第 ${item.round} 组
+                  第 ${item.round} 組
                 </span>
                 <div class="font-display text-sm sm:text-base font-bold text-amber-50 tracking-wide">
                   ${s1.displayText}
@@ -795,7 +795,7 @@
         const classItems = pool.classes
           .map((c) => {
             const emptyNote = c.emptyNumbers.length > 0
-              ? ` <span class="text-amber-300">（空号：${c.emptyNumbers.join('、')}，末号 ${c.maxSeatNumber}）</span>`
+              ? ` <span class="text-amber-300">（空號：${c.emptyNumbers.join('、')}，末號 ${c.maxSeatNumber}）</span>`
               : '';
             return `<li class="flex flex-wrap justify-between gap-1 text-xs py-1 border-b border-white/5 last:border-none">
               <span class="font-semibold text-gold-200">${c.code}</span>
@@ -824,7 +824,7 @@
     }
 
     // =========================================================================
-    // 5. 抽奖核心逻辑（加密级随机洗牌 + 滚动动画）
+    // 5. 抽獎核心邏輯（加密級隨機洗牌 + 滾動動畫）
     // =========================================================================
     function pickTwoDistinctStudents(pool) {
       const copy = [...pool];
@@ -853,7 +853,7 @@
       const available = getAvailablePool(gradeId);
 
       if (available.length < 2) {
-        setBannerMessage(`${pool.label}当前可抽人数不足 2 人，无法继续抽取。`, 'warn');
+        setBannerMessage(`${pool.label}當前可抽人數不足 2 人，無法繼續抽取。`, 'warn');
         renderStageHeaderAndControls();
         return;
       }
@@ -861,7 +861,7 @@
       state.isDrawing = true;
       renderStageHeaderAndControls();
       renderSlots(false);
-      setBannerMessage(`正在为${pool.label}抽取两位幸运同学...`);
+      setBannerMessage(`正在為${pool.label}抽取兩位幸運同學...`);
 
       const finalPair = pickTwoDistinctStudents(available);
       const totalTicks = 24;
@@ -891,7 +891,7 @@
           els.slotCards[1].classList.add('locked');
           clearInterval(intervalId);
 
-          // 写入历史记录
+          // 寫入歷史記錄
           const gradeRounds = state.historyByGrade[gradeId];
           const roundNumber = gradeRounds.length + 1;
           gradeRounds.push({
@@ -906,7 +906,7 @@
           SoundFX.playWinFanfare();
           renderAll(true);
           setBannerMessage(
-            `🎄 ${pool.label}第 ${roundNumber} 组诞生：${finalPair[0].displayText} 与 ${finalPair[1].displayText}！`,
+            `🎄 ${pool.label}第 ${roundNumber} 組誕生：${finalPair[0].displayText} 與 ${finalPair[1].displayText}！`,
             'success'
           );
         }
@@ -921,7 +921,7 @@
     }
 
     // =========================================================================
-    // 6. 事件绑定与背景飘雪动画
+    // 6. 事件綁定與背景飄雪動畫
     // =========================================================================
     els.drawBtn.addEventListener('click', startLuckyDraw);
 
@@ -940,7 +940,7 @@
 
       renderAll(true);
       setBannerMessage(
-        `已撤回第 ${removed.round} 组（${removed.pair[0].displayText}、${removed.pair[1].displayText}），名额已恢复。`
+        `已撤回第 ${removed.round} 組（${removed.pair[0].displayText}、${removed.pair[1].displayText}），名額已恢覆。`
       );
     });
 
@@ -950,7 +950,7 @@
       state.historyByGrade[state.selectedGrade] = [];
       state.currentDisplayPair = [null, null];
       renderAll(false);
-      setBannerMessage(`已重置${pool.label}的全部抽奖记录，可重新开始抽取。`);
+      setBannerMessage(`已重置${pool.label}的全部抽獎記錄，可重新開始抽取。`);
     });
 
     els.clearAllBtn.addEventListener('click', () => {
@@ -960,7 +960,7 @@
       });
       state.currentDisplayPair = [null, null];
       renderAll(false);
-      setBannerMessage('已清空全校各年级的抽奖记录。');
+      setBannerMessage('已清空全校各年級的抽獎記錄。');
     });
 
     els.preventRepeatCheckbox.addEventListener('change', (e) => {
@@ -968,15 +968,15 @@
       renderAll(true);
       setBannerMessage(
         state.preventRepeatAcrossRounds
-          ? '已开启“本年级跨轮不重复中奖”。'
-          : '已切换为“允许跨轮重复中奖”（单次抽取两位仍不会重复）。'
+          ? '已開啟“本年級跨輪不重覆中獎”。'
+          : '已切換為“允許跨輪重覆中獎”（單次抽取兩位仍不會重覆）。'
       );
     });
 
     els.soundToggleBtn.addEventListener('click', () => {
       state.soundEnabled = !state.soundEnabled;
       els.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
-      els.soundLabel.textContent = state.soundEnabled ? '音效已开' : '音效已关';
+      els.soundLabel.textContent = state.soundEnabled ? '音效已開' : '音效已關';
     });
 
     els.openInfoBtn.addEventListener('click', () => {
@@ -995,7 +995,7 @@
       if (e.target === els.infoModal) closeModal();
     });
 
-    // 背景飘雪效果（自适应窗口尺寸）
+    // 背景飄雪效果（自適應窗口尺寸）
     (function initSnowCanvas() {
       const canvas = document.getElementById('snow-canvas');
       const ctx = canvas.getContext('2d');
