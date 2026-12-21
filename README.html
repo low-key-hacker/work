@@ -1,0 +1,1058 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圣诞嘉年华 · 年级幸运抽奖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Cinzel"', '"Noto Sans SC"', 'serif']
+          },
+          colors: {
+            crimson: {
+              850: '#591119',
+              900: '#3f0b12',
+              950: '#240509'
+            },
+            pine: {
+              850: '#0f3829',
+              900: '#0a261c',
+              950: '#051710'
+            },
+            gold: {
+              300: '#fce59c',
+              400: '#f5c85c',
+              500: '#dda128',
+              600: '#b37b12'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自定义滚动条与圣诞光影氛围 */
+    body {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(185, 28, 28, 0.34), transparent 42%),
+        radial-gradient(circle at 85% 18%, rgba(20, 83, 45, 0.42), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(217, 119, 6, 0.16), transparent 55%),
+        linear-gradient(165deg, #160609 0%, #0b1f17 55%, #19070a 100%);
+      min-height: 100vh;
+      color: #fff8eb;
+      overflow-x: hidden;
+    }
+
+    /* 雪花画布铺满背景但不拦截点击 */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 金色边框质感 */
+    .gold-card {
+      background: linear-gradient(145deg, rgba(43, 12, 18, 0.88), rgba(11, 36, 27, 0.92));
+      border: 1px solid rgba(245, 200, 92, 0.38);
+      box-shadow:
+        0 18px 45px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(252, 229, 156, 0.25);
+    }
+
+    .winner-slot {
+      background: linear-gradient(160deg, rgba(127, 29, 29, 0.42) 0%, rgba(16, 24, 21, 0.85) 55%, rgba(6, 46, 32, 0.45) 100%);
+      border: 1.5px solid rgba(245, 200, 92, 0.45);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.5),
+        inset 0 0 24px rgba(245, 200, 92, 0.08);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .winner-slot.locked {
+      border-color: rgba(252, 229, 156, 0.92);
+      box-shadow:
+        0 0 28px rgba(245, 200, 92, 0.35),
+        0 16px 36px rgba(0, 0, 0, 0.55),
+        inset 0 0 22px rgba(245, 200, 92, 0.16);
+      animation: settlePop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes settlePop {
+      0% { transform: scale(0.94); }
+      65% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .draw-btn {
+      background: linear-gradient(135deg, #f5c85c 0%, #d99b1e 48%, #b4740d 100%);
+      color: #23070a;
+      box-shadow:
+        0 10px 26px -4px rgba(217, 155, 30, 0.55),
+        inset 0 1px 0 rgba(255, 250, 224, 0.75);
+      transition: all 0.2s ease;
+    }
+
+    .draw-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow:
+        0 14px 32px -4px rgba(245, 200, 92, 0.7),
+        inset 0 1px 0 rgba(255, 250, 224, 0.9);
+    }
+
+    .draw-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .draw-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 自定义细滚动条 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 200, 92, 0.32);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 200, 92, 0.52);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold-500/30 selection:text-gold-300">
+  <!-- 背景飘雪画布 -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 主容器 -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+    <!-- 顶部标题与控制栏 -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-gold-400/20">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-crimson-900/75 border border-gold-400/35 text-gold-300 text-xs font-medium tracking-wider mb-2">
+          <span>🎄</span>
+          <span>MERRY CHRISTMAS LUCKY DRAW</span>
+          <span>✨</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-amber-200 to-gold-400">
+          圣诞年级幸运抽奖
+        </h1>
+        <p class="text-xs sm:text-sm text-amber-100/70 mt-1">
+          选择年级后每次抽取两位同学（跨 A–D 四班随机，同轮及默认跨轮不重复）
+        </p>
+      </div>
+
+      <!-- 右侧快捷工具：音效开关、名单池说明 -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-pine-900/80 hover:bg-pine-850 border border-gold-400/30 text-sm font-medium text-amber-100 transition cursor-pointer"
+          aria-label="切换音效"
+        >
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">音效已开</span>
+        </button>
+
+        <button
+          id="open-info-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-crimson-900/80 hover:bg-crimson-850 border border-gold-400/30 text-sm font-medium text-gold-300 transition cursor-pointer"
+        >
+          <span>📋</span>
+          <span>班级号池说明</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 年级选择标签栏（中一至中六） -->
+    <section aria-label="选择年级" class="mt-6">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-gold-300/90">
+          第一步 · 选择抽签年级
+        </span>
+        <span id="grade-pool-summary" class="text-xs sm:text-sm text-amber-100/75">
+          <!-- 动态更新当前年级人数与可抽余量 -->
+        </span>
+      </div>
+
+      <div id="grade-tabs" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
+        <!-- 由 JavaScript 渲染中一至中六按钮 -->
+      </div>
+    </section>
+
+    <!-- 主内容区：左侧抽奖舞台 + 右侧中奖记录 -->
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 左侧抽奖主舞台（占 8 列） -->
+      <main class="lg:col-span-8 gold-card rounded-3xl p-5 sm:p-7 lg:p-8">
+        <!-- 舞台头部状态 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-gold-400/15">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-crimson-850/90 border border-gold-400/40 text-lg">
+              🎁
+            </span>
+            <div>
+              <h2 id="active-grade-title" class="text-lg sm:text-xl font-bold text-gold-300">
+                中一抽奖舞台
+              </h2>
+              <p id="active-grade-sub" class="text-xs text-amber-100/65">
+                每次抽出 2 位幸运同学 · 仅显示班级与学号
+              </p>
+            </div>
+          </div>
+
+          <!-- 防重复开关 -->
+          <label class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-black/25 border border-gold-400/20 cursor-pointer select-none text-xs sm:text-sm text-amber-100/90">
+            <input
+              id="prevent-repeat-checkbox"
+              type="checkbox"
+              checked
+              class="w-4 h-4 rounded accent-amber-400 cursor-pointer"
+            />
+            <span>本年级跨轮不重复中奖</span>
+          </label>
+        </div>
+
+        <!-- 两位中奖者展示卡槽 -->
+        <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          <!-- 第 1 位 -->
+          <div id="slot-card-0" class="winner-slot rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[175px] sm:min-h-[210px] relative overflow-hidden">
+            <span class="text-xs tracking-widest uppercase text-gold-400/75 font-semibold mb-3">
+              幸运名额 01
+            </span>
+            <div id="slot-display-0" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wider text-gold-300 text-center select-all">
+              -- · --
+            </div>
+            <div class="mt-3 flex items-center gap-1.5 text-[11px] text-amber-100/45">
+              <span>✦</span>
+              <span>圣诞礼遇</span>
+              <span>✦</span>
+            </div>
+          </div>
+
+          <!-- 第 2 位 -->
+          <div id="slot-card-1" class="winner-slot rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[175px] sm:min-h-[210px] relative overflow-hidden">
+            <span class="text-xs tracking-widest uppercase text-gold-400/75 font-semibold mb-3">
+              幸运名额 02
+            </span>
+            <div id="slot-display-1" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-wider text-gold-300 text-center select-all">
+              -- · --
+            </div>
+            <div class="mt-3 flex items-center gap-1.5 text-[11px] text-amber-100/45">
+              <span>✦</span>
+              <span>圣诞礼遇</span>
+              <span>✦</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 提示信息条（替代 alert，友好展示状态或余量不足提示） -->
+        <div id="status-banner" class="mt-5 min-h-[42px] rounded-xl px-4 py-2.5 bg-black/30 border border-gold-400/15 flex items-center justify-center text-center text-xs sm:text-sm text-amber-100/85">
+          准备就绪，点击下方按钮开始抽取两位同学。
+        </div>
+
+        <!-- 主操作按钮区 -->
+        <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
+          <button
+            id="draw-btn"
+            type="button"
+            class="draw-btn flex-1 sm:flex-initial sm:min-w-[240px] px-7 py-4 rounded-2xl text-base sm:text-lg font-extrabold tracking-wide cursor-pointer"
+          >
+            🎅 抽取两位同学
+          </button>
+
+          <button
+            id="undo-btn"
+            type="button"
+            class="px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 disabled:opacity-35 disabled:cursor-not-allowed border border-gold-400/25 text-sm font-medium text-amber-100 transition cursor-pointer"
+            disabled
+          >
+            ↩ 撤回上一轮
+          </button>
+
+          <button
+            id="reset-grade-btn"
+            type="button"
+            class="px-4 py-3.5 rounded-2xl bg-crimson-950/70 hover:bg-crimson-900/80 border border-red-400/25 text-sm font-medium text-red-200 transition cursor-pointer"
+          >
+            重置本年级记录
+          </button>
+        </div>
+      </main>
+
+      <!-- 右侧已抽中名单历史（占 4 列） -->
+      <aside class="lg:col-span-4 gold-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-gold-400/15">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-gold-300 flex items-center gap-2">
+              <span>🏆</span>
+              <span id="history-title">中一已抽中名单</span>
+            </h2>
+            <p id="history-count" class="text-xs text-amber-100/65 mt-0.5">
+              共 0 组（0 人次）
+            </p>
+          </div>
+
+          <button
+            id="clear-all-btn"
+            type="button"
+            class="text-xs px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-red-950/60 text-amber-100/70 hover:text-red-200 border border-white/10 transition cursor-pointer"
+            title="清空所有年级中奖记录"
+          >
+            清空全部
+          </button>
+        </div>
+
+        <div id="history-list" class="mt-4 space-y-2.5 max-h-[420px] overflow-y-auto custom-scroll pr-1">
+          <!-- 动态渲染历史记录 -->
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 班级号池与空号规则说明弹窗 -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="gold-card rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gold-400/20">
+        <h3 class="text-lg font-bold text-gold-300 flex items-center gap-2">
+          <span>📋</span>
+          <span>班级人数与学号池配置说明</span>
+        </h3>
+        <button
+          id="close-info-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-amber-100 transition cursor-pointer"
+          aria-label="关闭弹窗"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll space-y-4 text-sm text-amber-100/85">
+        <div class="rounded-2xl bg-black/30 border border-gold-400/15 p-4 space-y-1.5">
+          <div class="font-semibold text-gold-300">学号生成规则</div>
+          <p class="text-xs sm:text-sm text-amber-100/75 leading-relaxed">
+            各班按“先女后男”连续编号从 1 开始；若某班存在空号（例如 <strong>5A 班 8 号为空</strong>，39 名同学对应 1–7 号及 9–40 号），系统会自动跳过空号生成有效学号池。后续若其他班级新增空号，只需在代码顶部 <code class="text-gold-300">EMPTY_NUMBERS</code> 中补充即可。
+          </p>
+        </div>
+
+        <div id="modal-grade-details" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- 由 JS 填充各年级明细 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 班级架构与空号配置区（后续其他班级有空号时，只需在此补充即可）
+     * =========================================================================
+     * 结构说明：
+     * - grades: 按年级（key 为 'F1'..'F6'）配置名称与四个班级（A, B, C, D）。
+     * - female / male: 该班女生人数与男生人数（班内按先女后男连续排号）。
+     * - EMPTY_NUMBERS: 以 "班别" 为键的空号数组，例如 { '5A': [8] }。
+     *   当某班存在空号时，系统会从 1 开始连续分配有效学号并自动跳过空号，
+     *   因此 5A（女 19 + 男 20 = 39 人，8 号空缺）将生成 1..7 与 9..40 共 39 个学号。
+     */
+    const EMPTY_NUMBERS = {
+      '5A': [8]
+      // 示例：若未来 2B 班有 12 号空缺，可改为 '2B': [12]
+    };
+
+    const SCHOOL_ROSTER = {
+      F1: {
+        id: 'F1',
+        label: '中一',
+        classes: [
+          { code: '1A', female: 17, male: 19 },
+          { code: '1B', female: 13, male: 19 },
+          { code: '1C', female: 11, male: 18 },
+          { code: '1D', female: 12, male: 17 }
+        ]
+      },
+      F2: {
+        id: 'F2',
+        label: '中二',
+        classes: [
+          { code: '2A', female: 17, male: 18 },
+          { code: '2B', female: 19, male: 14 },
+          { code: '2C', female: 13, male: 16 },
+          { code: '2D', female: 12, male: 17 }
+        ]
+      },
+      F3: {
+        id: 'F3',
+        label: '中三',
+        classes: [
+          { code: '3A', female: 16, male: 21 },
+          { code: '3B', female: 18, male: 16 },
+          { code: '3C', female: 14, male: 16 },
+          { code: '3D', female: 16, male: 13 }
+        ]
+      },
+      F4: {
+        id: 'F4',
+        label: '中四',
+        classes: [
+          { code: '4A', female: 18, male: 22 },
+          { code: '4B', female: 19, male: 21 },
+          { code: '4C', female: 13, male: 12 },
+          { code: '4D', female: 14, male: 12 }
+        ]
+      },
+      F5: {
+        id: 'F5',
+        label: '中五',
+        classes: [
+          { code: '5A', female: 19, male: 20 },
+          { code: '5B', female: 21, male: 17 },
+          { code: '5C', female: 12, male: 8 },
+          { code: '5D', female: 15, male: 5 }
+        ]
+      },
+      F6: {
+        id: 'F6',
+        label: '中六',
+        classes: [
+          { code: '6A', female: 21, male: 17 },
+          { code: '6B', female: 14, male: 20 },
+          { code: '6C', female: 8, male: 9 },
+          { code: '6D', female: 9, male: 9 }
+        ]
+      }
+    };
+
+    const GRADE_ORDER = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'];
+
+    /**
+     * 根据班级人数与空号配置构建该班有效学号列表。
+     * 学号在班内按“先女后男”连续分配，跳过 EMPTY_NUMBERS 中的空号。
+     */
+    function buildClassStudents(classInfo) {
+      const totalStudents = classInfo.female + classInfo.male;
+      const emptySet = new Set(EMPTY_NUMBERS[classInfo.code] || []);
+      const students = [];
+      let currentNum = 1;
+
+      for (let idx = 0; idx < totalStudents; idx++) {
+        while (emptySet.has(currentNum)) {
+          currentNum++;
+        }
+        students.push({
+          key: `${classInfo.code}#${currentNum}`,
+          classCode: classInfo.code,
+          seatNumber: currentNum,
+          displayText: `${classInfo.code} · ${currentNum}`
+        });
+        currentNum++;
+      }
+
+      return {
+        ...classInfo,
+        totalStudents,
+        emptyNumbers: Array.from(emptySet).sort((a, b) => a - b),
+        maxSeatNumber: students.length > 0 ? students[students.length - 1].seatNumber : 0,
+        students
+      };
+    }
+
+    // 预构建各年级完整学号池
+    const GRADE_POOLS = {};
+    GRADE_ORDER.forEach((gradeId) => {
+      const gradeCfg = SCHOOL_ROSTER[gradeId];
+      const builtClasses = gradeCfg.classes.map(buildClassStudents);
+      const allStudents = builtClasses.flatMap((c) => c.students);
+      GRADE_POOLS[gradeId] = {
+        id: gradeId,
+        label: gradeCfg.label,
+        classes: builtClasses,
+        students: allStudents,
+        totalCount: allStudents.length
+      };
+    });
+
+    // =========================================================================
+    // 2. 应用状态管理
+    // =========================================================================
+    const state = {
+      selectedGrade: 'F1',
+      preventRepeatAcrossRounds: true,
+      soundEnabled: true,
+      isDrawing: false,
+      // 每个年级保存抽奖轮次数组：[{ round: 1, pair: [studentA, studentB], timestamp }]
+      historyByGrade: {
+        F1: [],
+        F2: [],
+        F3: [],
+        F4: [],
+        F5: [],
+        F6: []
+      },
+      currentDisplayPair: [null, null]
+    };
+
+    // =========================================================================
+    // 3. Web Audio API 圣诞音效合成器（无需外部音频文件）
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+
+      function ensureContext() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // 滚动跳动轻微滴答声
+      function playTick() {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(680 + Math.random() * 140, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } catch (err) {
+          // 忽略音频受限错误
+        }
+      }
+
+      // 单个号码锁定提示音
+      function playLock() {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.14);
+
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } catch (err) {
+          // 忽略音频错误
+        }
+      }
+
+      // 两位抽取完成时的温暖圣诞铃声和弦
+      function playWinFanfare() {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        try {
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            const now = audioCtx.currentTime + idx * 0.085;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.58);
+          });
+        } catch (err) {
+          // 忽略音频错误
+        }
+      }
+
+      return { playTick, playLock, playWinFanfare };
+    })();
+
+    // =========================================================================
+    // 4. DOM 元素引用与渲染逻辑
+    // =========================================================================
+    const els = {
+      gradeTabs: document.getElementById('grade-tabs'),
+      gradePoolSummary: document.getElementById('grade-pool-summary'),
+      activeGradeTitle: document.getElementById('active-grade-title'),
+      activeGradeSub: document.getElementById('active-grade-sub'),
+      preventRepeatCheckbox: document.getElementById('prevent-repeat-checkbox'),
+      slotCards: [document.getElementById('slot-card-0'), document.getElementById('slot-card-1')],
+      slotDisplays: [document.getElementById('slot-display-0'), document.getElementById('slot-display-1')],
+      statusBanner: document.getElementById('status-banner'),
+      drawBtn: document.getElementById('draw-btn'),
+      undoBtn: document.getElementById('undo-btn'),
+      resetGradeBtn: document.getElementById('reset-grade-btn'),
+      clearAllBtn: document.getElementById('clear-all-btn'),
+      historyTitle: document.getElementById('history-title'),
+      historyCount: document.getElementById('history-count'),
+      historyList: document.getElementById('history-list'),
+      soundToggleBtn: document.getElementById('sound-toggle-btn'),
+      soundIcon: document.getElementById('sound-icon'),
+      soundLabel: document.getElementById('sound-label'),
+      openInfoBtn: document.getElementById('open-info-btn'),
+      closeInfoBtn: document.getElementById('close-info-btn'),
+      infoModal: document.getElementById('info-modal'),
+      modalGradeDetails: document.getElementById('modal-grade-details')
+    };
+
+    function getUsedStudentKeys(gradeId) {
+      const rounds = state.historyByGrade[gradeId] || [];
+      const set = new Set();
+      rounds.forEach((r) => {
+        r.pair.forEach((student) => {
+          if (student && student.key) set.add(student.key);
+        });
+      });
+      return set;
+    }
+
+    function getAvailablePool(gradeId) {
+      const pool = GRADE_POOLS[gradeId];
+      if (!state.preventRepeatAcrossRounds) {
+        return [...pool.students];
+      }
+      const usedKeys = getUsedStudentKeys(gradeId);
+      return pool.students.filter((s) => !usedKeys.has(s.key));
+    }
+
+    function setBannerMessage(text, tone = 'normal') {
+      els.statusBanner.textContent = text;
+      els.statusBanner.className = 'mt-5 min-h-[42px] rounded-xl px-4 py-2.5 flex items-center justify-center text-center text-xs sm:text-sm border transition ';
+      if (tone === 'warn') {
+        els.statusBanner.className += 'bg-red-950/60 border-red-400/35 text-red-200';
+      } else if (tone === 'success') {
+        els.statusBanner.className += 'bg-emerald-950/60 border-emerald-400/35 text-emerald-200';
+      } else {
+        els.statusBanner.className += 'bg-black/30 border-gold-400/15 text-amber-100/85';
+      }
+    }
+
+    function renderGradeTabs() {
+      els.gradeTabs.innerHTML = '';
+      GRADE_ORDER.forEach((gradeId) => {
+        const pool = GRADE_POOLS[gradeId];
+        const isActive = state.selectedGrade === gradeId;
+        const usedCount = getUsedStudentKeys(gradeId).size;
+        const remainingCount = state.preventRepeatAcrossRounds
+          ? pool.totalCount - usedCount
+          : pool.totalCount;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = state.isDrawing;
+        btn.className = [
+          'group rounded-2xl px-3 py-3 sm:py-3.5 border text-left transition cursor-pointer flex flex-col justify-between',
+          isActive
+            ? 'bg-gradient-to-br from-crimson-850 via-red-900/90 to-pine-900 border-gold-300 shadow-lg shadow-amber-500/15'
+            : 'bg-black/25 hover:bg-white/10 border-gold-400/20'
+        ].join(' ');
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-sm sm:text-base font-extrabold ${isActive ? 'text-gold-300' : 'text-amber-50'}">${pool.label}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-gold-400/20 text-gold-200' : 'bg-white/5 text-amber-100/60'}">${remainingCount}人</span>
+          </div>
+          <span class="text-[11px] mt-1 ${isActive ? 'text-amber-100/80' : 'text-amber-100/50'}">4班 · 共${pool.totalCount}人</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          if (state.isDrawing || state.selectedGrade === gradeId) return;
+          state.selectedGrade = gradeId;
+          const gradeRounds = state.historyByGrade[gradeId];
+          if (gradeRounds && gradeRounds.length > 0) {
+            const latest = gradeRounds[gradeRounds.length - 1];
+            state.currentDisplayPair = [latest.pair[0], latest.pair[1]];
+          } else {
+            state.currentDisplayPair = [null, null];
+          }
+          renderAll();
+          setBannerMessage(`已切换至${pool.label}，当前可抽池共 ${getAvailablePool(gradeId).length} 名同学。`);
+        });
+
+        els.gradeTabs.appendChild(btn);
+      });
+    }
+
+    function renderStageHeaderAndControls() {
+      const pool = GRADE_POOLS[state.selectedGrade];
+      const available = getAvailablePool(state.selectedGrade);
+      const gradeRounds = state.historyByGrade[state.selectedGrade] || [];
+
+      els.activeGradeTitle.textContent = `${pool.label}圣诞抽奖舞台`;
+      els.activeGradeSub.textContent = `涵盖 ${pool.classes.map((c) => c.code).join('、')} 四班 · 每次抽取 2 位同学（仅显示班级与学号）`;
+      els.gradePoolSummary.textContent = `${pool.label}总人数 ${pool.totalCount} 人 · 当前可抽 ${available.length} 人`;
+
+      els.drawBtn.disabled = state.isDrawing || available.length < 2;
+      els.undoBtn.disabled = state.isDrawing || gradeRounds.length === 0;
+      els.resetGradeBtn.disabled = state.isDrawing;
+      els.clearAllBtn.disabled = state.isDrawing;
+
+      if (!state.isDrawing && available.length < 2) {
+        setBannerMessage(`${pool.label}可抽人数不足 2 人，请点击“重置本年级记录”或取消“本年级跨轮不重复中奖”。`, 'warn');
+      }
+    }
+
+    function renderSlots(locked = true) {
+      [0, 1].forEach((idx) => {
+        const student = state.currentDisplayPair[idx];
+        els.slotDisplays[idx].textContent = student ? student.displayText : '-- · --';
+        if (student && locked) {
+          els.slotCards[idx].classList.add('locked');
+        } else {
+          els.slotCards[idx].classList.remove('locked');
+        }
+      });
+    }
+
+    function renderHistory() {
+      const pool = GRADE_POOLS[state.selectedGrade];
+      const gradeRounds = state.historyByGrade[state.selectedGrade] || [];
+
+      els.historyTitle.textContent = `${pool.label}已抽中名单`;
+      els.historyCount.textContent = `共 ${gradeRounds.length} 组（${gradeRounds.length * 2} 人次）`;
+
+      if (gradeRounds.length === 0) {
+        els.historyList.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-gold-400/20 bg-black/20 p-8 text-center text-xs sm:text-sm text-amber-100/50">
+            ${pool.label}尚未进行抽奖<br/>点击“抽取两位同学”开始吧 🎄
+          </div>
+        `;
+        return;
+      }
+
+      // 最新抽出的排在最上方
+      const reversed = [...gradeRounds].reverse();
+      els.historyList.innerHTML = reversed
+        .map((item) => {
+          const [s1, s2] = item.pair;
+          return `
+            <div class="rounded-2xl bg-black/30 hover:bg-black/45 border border-gold-400/20 px-4 py-3 flex items-center justify-between gap-3 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-crimson-850/90 border border-gold-400/30 text-[11px] font-bold text-gold-300">
+                  第 ${item.round} 组
+                </span>
+                <div class="font-display text-sm sm:text-base font-bold text-amber-50 tracking-wide">
+                  ${s1.displayText}
+                  <span class="mx-1.5 text-gold-400/70">&amp;</span>
+                  ${s2.displayText}
+                </div>
+              </div>
+              <span class="text-[11px] text-amber-100/45">${item.timeLabel}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderModalDetails() {
+      els.modalGradeDetails.innerHTML = GRADE_ORDER.map((gradeId) => {
+        const pool = GRADE_POOLS[gradeId];
+        const classItems = pool.classes
+          .map((c) => {
+            const emptyNote = c.emptyNumbers.length > 0
+              ? ` <span class="text-amber-300">（空号：${c.emptyNumbers.join('、')}，末号 ${c.maxSeatNumber}）</span>`
+              : '';
+            return `<li class="flex flex-wrap justify-between gap-1 text-xs py-1 border-b border-white/5 last:border-none">
+              <span class="font-semibold text-gold-200">${c.code}</span>
+              <span class="text-amber-100/75">${c.totalStudents}人（女${c.female}/男${c.male}）${emptyNote}</span>
+            </li>`;
+          })
+          .join('');
+
+        return `
+          <div class="rounded-2xl bg-black/35 border border-gold-400/20 p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-gold-300">${pool.label}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-pine-900 text-emerald-200 border border-emerald-400/25">共 ${pool.totalCount} 人</span>
+            </div>
+            <ul>${classItems}</ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll(locked = true) {
+      renderGradeTabs();
+      renderStageHeaderAndControls();
+      renderSlots(locked);
+      renderHistory();
+    }
+
+    // =========================================================================
+    // 5. 抽奖核心逻辑（加密级随机洗牌 + 滚动动画）
+    // =========================================================================
+    function pickTwoDistinctStudents(pool) {
+      const copy = [...pool];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const randBuf = new Uint32Array(1);
+        window.crypto.getRandomValues(randBuf);
+        const j = randBuf[0] % (i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return [copy[0], copy[1]];
+    }
+
+    function formatTimeNow() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function startLuckyDraw() {
+      if (state.isDrawing) return;
+
+      const gradeId = state.selectedGrade;
+      const pool = GRADE_POOLS[gradeId];
+      const available = getAvailablePool(gradeId);
+
+      if (available.length < 2) {
+        setBannerMessage(`${pool.label}当前可抽人数不足 2 人，无法继续抽取。`, 'warn');
+        renderStageHeaderAndControls();
+        return;
+      }
+
+      state.isDrawing = true;
+      renderStageHeaderAndControls();
+      renderSlots(false);
+      setBannerMessage(`正在为${pool.label}抽取两位幸运同学...`);
+
+      const finalPair = pickTwoDistinctStudents(available);
+      const totalTicks = 24;
+      const lockTickSlot0 = 14;
+      const lockTickSlot1 = 24;
+      let tick = 0;
+
+      const intervalId = setInterval(() => {
+        tick++;
+
+        if (tick < lockTickSlot0) {
+          const randIdx0 = Math.floor(Math.random() * pool.students.length);
+          state.currentDisplayPair[0] = pool.students[randIdx0];
+          SoundFX.playTick();
+        } else if (tick === lockTickSlot0) {
+          state.currentDisplayPair[0] = finalPair[0];
+          els.slotCards[0].classList.add('locked');
+          SoundFX.playLock();
+        }
+
+        if (tick < lockTickSlot1) {
+          const randIdx1 = Math.floor(Math.random() * pool.students.length);
+          state.currentDisplayPair[1] = pool.students[randIdx1];
+          if (tick >= lockTickSlot0) SoundFX.playTick();
+        } else {
+          state.currentDisplayPair[1] = finalPair[1];
+          els.slotCards[1].classList.add('locked');
+          clearInterval(intervalId);
+
+          // 写入历史记录
+          const gradeRounds = state.historyByGrade[gradeId];
+          const roundNumber = gradeRounds.length + 1;
+          gradeRounds.push({
+            round: roundNumber,
+            pair: [finalPair[0], finalPair[1]],
+            timeLabel: formatTimeNow()
+          });
+
+          state.currentDisplayPair = [finalPair[0], finalPair[1]];
+          state.isDrawing = false;
+
+          SoundFX.playWinFanfare();
+          renderAll(true);
+          setBannerMessage(
+            `🎄 ${pool.label}第 ${roundNumber} 组诞生：${finalPair[0].displayText} 与 ${finalPair[1].displayText}！`,
+            'success'
+          );
+        }
+
+        els.slotDisplays[0].textContent = state.currentDisplayPair[0]
+          ? state.currentDisplayPair[0].displayText
+          : '-- · --';
+        els.slotDisplays[1].textContent = state.currentDisplayPair[1]
+          ? state.currentDisplayPair[1].displayText
+          : '-- · --';
+      }, 65);
+    }
+
+    // =========================================================================
+    // 6. 事件绑定与背景飘雪动画
+    // =========================================================================
+    els.drawBtn.addEventListener('click', startLuckyDraw);
+
+    els.undoBtn.addEventListener('click', () => {
+      if (state.isDrawing) return;
+      const gradeRounds = state.historyByGrade[state.selectedGrade];
+      if (!gradeRounds || gradeRounds.length === 0) return;
+
+      const removed = gradeRounds.pop();
+      if (gradeRounds.length > 0) {
+        const prev = gradeRounds[gradeRounds.length - 1];
+        state.currentDisplayPair = [prev.pair[0], prev.pair[1]];
+      } else {
+        state.currentDisplayPair = [null, null];
+      }
+
+      renderAll(true);
+      setBannerMessage(
+        `已撤回第 ${removed.round} 组（${removed.pair[0].displayText}、${removed.pair[1].displayText}），名额已恢复。`
+      );
+    });
+
+    els.resetGradeBtn.addEventListener('click', () => {
+      if (state.isDrawing) return;
+      const pool = GRADE_POOLS[state.selectedGrade];
+      state.historyByGrade[state.selectedGrade] = [];
+      state.currentDisplayPair = [null, null];
+      renderAll(false);
+      setBannerMessage(`已重置${pool.label}的全部抽奖记录，可重新开始抽取。`);
+    });
+
+    els.clearAllBtn.addEventListener('click', () => {
+      if (state.isDrawing) return;
+      GRADE_ORDER.forEach((g) => {
+        state.historyByGrade[g] = [];
+      });
+      state.currentDisplayPair = [null, null];
+      renderAll(false);
+      setBannerMessage('已清空全校各年级的抽奖记录。');
+    });
+
+    els.preventRepeatCheckbox.addEventListener('change', (e) => {
+      state.preventRepeatAcrossRounds = Boolean(e.target.checked);
+      renderAll(true);
+      setBannerMessage(
+        state.preventRepeatAcrossRounds
+          ? '已开启“本年级跨轮不重复中奖”。'
+          : '已切换为“允许跨轮重复中奖”（单次抽取两位仍不会重复）。'
+      );
+    });
+
+    els.soundToggleBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      els.soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
+      els.soundLabel.textContent = state.soundEnabled ? '音效已开' : '音效已关';
+    });
+
+    els.openInfoBtn.addEventListener('click', () => {
+      renderModalDetails();
+      els.infoModal.classList.remove('hidden');
+      els.infoModal.classList.add('flex');
+    });
+
+    function closeModal() {
+      els.infoModal.classList.add('hidden');
+      els.infoModal.classList.remove('flex');
+    }
+
+    els.closeInfoBtn.addEventListener('click', closeModal);
+    els.infoModal.addEventListener('click', (e) => {
+      if (e.target === els.infoModal) closeModal();
+    });
+
+    // 背景飘雪效果（自适应窗口尺寸）
+    (function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+
+      function createFlakes() {
+        const count = Math.min(75, Math.max(28, Math.floor((width * height) / 22000)));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 1.2 + Math.random() * 2.4,
+          speedY: 0.45 + Math.random() * 1.15,
+          drift: (Math.random() - 0.5) * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.25 + Math.random() * 0.5
+        }));
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+        createFlakes();
+      }
+
+      function tickSnow() {
+        ctx.clearRect(0, 0, width, height);
+        flakes.forEach((f) => {
+          f.phase += 0.015;
+          f.y += f.speedY;
+          f.x += f.drift + Math.sin(f.phase) * 0.25;
+
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 8) f.x = -8;
+          if (f.x < -8) f.x = width + 8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 248, 225, ${f.alpha})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(tickSnow);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      tickSnow();
+    })();
+
+    // 初始化渲染
+    renderAll(false);
+  </script>
+</body>
+</html>
